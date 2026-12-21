@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { MOLECULE_TEMPLATES } from './data/moleculeTemplates.ts';
+import { MOLECULE_CATALOG } from './moleculeCatalog.ts';
 import { getAtomSceneRadius, getBondSceneLength } from './molecularGeometry.ts';
 import { createSolverModel, findSpawnPosition, stepSolver, type SolverState } from './moleculeSolver.ts';
 import { calculateMolecularPolarity } from './polarity.ts';
@@ -47,7 +47,7 @@ function solve(elements: ElementType[], bondSpecs: BondSpec[], seed: number, sec
 }
 
 function template(name: string, seed: number, seconds?: number) {
-  const found = MOLECULE_TEMPLATES.find((candidate) => candidate.name === name);
+  const found = MOLECULE_CATALOG.find((candidate) => candidate.name === name);
   assert.ok(found, `missing template ${name}`);
   return solve(found.atoms, found.bonds.map(({ a, b, order }) => [a, b, order]), seed, seconds);
 }
@@ -118,7 +118,7 @@ test('bond lengths follow the chemistry table and leave every bond visible', () 
   assert.ok(single > double && double > triple);
   near(single / triple, 1.54 / 1.20, 0.03, 'C-C to C#C ratio');
 
-  for (const { atoms, bonds, name } of MOLECULE_TEMPLATES) {
+  for (const { atoms, bonds, name } of MOLECULE_CATALOG) {
     for (const { a, b, order } of bonds) {
       const gap = getBondSceneLength({ order }, atoms[a], atoms[b])
         - getAtomSceneRadius(atoms[a]) - getAtomSceneRadius(atoms[b]);
@@ -137,7 +137,7 @@ const manySeeds = (count: number) => Array.from({ length: count }, (_, index) =>
 
 test('every catalog molecule settles without strain within five seconds of its last bond', () => {
   const strained: string[] = [];
-  for (const { name } of MOLECULE_TEMPLATES) {
+  for (const { name } of MOLECULE_CATALOG) {
     for (const seed of manySeeds(5)) {
       const issues = getStrain(template(name, seed, 5));
       if (issues.length > 0) strained.push(`${name} (seed ${seed}): ${issues.join(' ')}`);

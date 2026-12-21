@@ -8,6 +8,7 @@ extend({
   Group: THREE.Group,
   SphereGeometry: THREE.SphereGeometry,
   CylinderGeometry: THREE.CylinderGeometry,
+  ConeGeometry: THREE.ConeGeometry,
   MeshPhysicalMaterial: THREE.MeshPhysicalMaterial,
   MeshStandardMaterial: THREE.MeshStandardMaterial,
   ShaderMaterial: THREE.ShaderMaterial,

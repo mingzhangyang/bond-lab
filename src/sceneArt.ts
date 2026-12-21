@@ -40,6 +40,9 @@ export function getReadableTextColor(background: string): string {
     : LIGHT_TEXT;
 }
 
+// Pink is used by no element and by no highlight.
+export const DIPOLE_ARROW_COLORS: Record<Theme, string> = { dark: '#f9a8d4', light: '#be185d' };
+
 export interface AtomHalo {
   color: string;
   opacity: number;

@@ -5,6 +5,8 @@ export type InteractionMode = 'build' | 'delete';
 
 export const THEME_STORAGE_KEY = 'bondlab-theme';
 export const LANGUAGE_STORAGE_KEY = 'bondlab-language';
+export const ATOM_LABELS_STORAGE_KEY = 'bondlab-atom-labels';
+export const DIPOLE_ARROW_STORAGE_KEY = 'bondlab-dipole-arrow';
 
 const SUPPORTED_THEMES: Theme[] = ['dark', 'light'];
 const SUPPORTED_LANGUAGES: Language[] = ['en', 'es', 'zh', 'fr', 'ja'];
@@ -48,4 +50,8 @@ export function resolveInitialLanguage(storedLanguage: string | null): Language 
     return storedLanguage;
   }
   return 'en';
+}
+
+export function resolveInitialVisibility(storedValue: string | null): boolean {
+  return storedValue !== 'false';
 }

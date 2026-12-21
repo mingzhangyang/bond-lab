@@ -1,10 +1,13 @@
 import type { StateCreator } from 'zustand';
 import {
+  ATOM_LABELS_STORAGE_KEY,
+  DIPOLE_ARROW_STORAGE_KEY,
   LANGUAGE_STORAGE_KEY,
   THEME_STORAGE_KEY,
   nextLanguage,
   resolveInitialLanguage,
   resolveInitialTheme,
+  resolveInitialVisibility,
   toggleTheme as getNextTheme,
 } from '../../preferences.ts';
 import type {
@@ -29,6 +32,8 @@ const initialLanguage = resolveInitialLanguage(getStoredValue(LANGUAGE_STORAGE_K
 export const createPreferencesSlice: StateCreator<GameState, [], [], PreferencesSlice> = (set) => ({
   theme: initialTheme,
   language: initialLanguage,
+  showAtomLabels: resolveInitialVisibility(getStoredValue(ATOM_LABELS_STORAGE_KEY)),
+  showDipoleArrow: resolveInitialVisibility(getStoredValue(DIPOLE_ARROW_STORAGE_KEY)),
 
   toggleTheme: () => set((state) => {
     const theme = getNextTheme(state.theme);
@@ -45,5 +50,17 @@ export const createPreferencesSlice: StateCreator<GameState, [], [], Preferences
     const language = nextLanguage(state.language);
     setStoredValue(LANGUAGE_STORAGE_KEY, language);
     return { language };
+  }),
+
+  toggleAtomLabels: () => set((state) => {
+    const showAtomLabels = !state.showAtomLabels;
+    setStoredValue(ATOM_LABELS_STORAGE_KEY, String(showAtomLabels));
+    return { showAtomLabels };
+  }),
+
+  toggleDipoleArrow: () => set((state) => {
+    const showDipoleArrow = !state.showDipoleArrow;
+    setStoredValue(DIPOLE_ARROW_STORAGE_KEY, String(showDipoleArrow));
+    return { showDipoleArrow };
   }),
 });

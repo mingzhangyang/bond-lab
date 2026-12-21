@@ -5,8 +5,10 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useStore } from '../store';
 import { CameraFit } from './CameraFit';
+import { AtomLabels } from './AtomLabels';
 import { AtomNode } from './AtomNode';
 import { BondNode } from './BondNode';
+import { DipoleArrow } from './DipoleArrow';
 import { PhysicsEngine, TransformSync, setAtomPosition } from '../physics';
 import { MAX_CAMERA_DISTANCE } from '../cameraFit';
 import { getElementFromDragData, hasElementDragData, projectPointerToScenePlane } from '../drag';
@@ -121,6 +123,8 @@ function SceneContents() {
           <BondNode key={bond.id} bond={bond} />
         ))}
       </group>
+      <AtomLabels />
+      <DipoleArrow />
 
       <OrbitControls
         makeDefault

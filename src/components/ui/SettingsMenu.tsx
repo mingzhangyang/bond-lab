@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  Atom,
   BookOpenText,
   Check,
   Globe,
@@ -10,11 +11,13 @@ import {
   Sparkles,
   Sun,
   ChevronRight,
+  MoveUpRight,
 } from 'lucide-react';
 import { getPathForRoute, navigateToRoute } from '../../routes';
 import { subscribeToMediaQuery } from '../../mediaQuery';
 import type { Language } from '../../i18n';
 import { getMessages } from '../../i18n';
+import { useStore } from '../../store';
 
 const LANGUAGE_OPTIONS: Array<{ code: Language; label: string }> = [
   { code: 'en', label: 'English' },
@@ -60,6 +63,15 @@ export function SettingsMenu({
     && typeof window.matchMedia === 'function'
     && window.matchMedia('(max-width: 767px)').matches
   ));
+
+  const showAtomLabels = useStore((state) => state.showAtomLabels);
+  const toggleAtomLabels = useStore((state) => state.toggleAtomLabels);
+  const showDipoleArrow = useStore((state) => state.showDipoleArrow);
+  const toggleDipoleArrow = useStore((state) => state.toggleDipoleArrow);
+  const sceneAids = [
+    { label: messages.ui.atomLabels, Icon: Atom, checked: showAtomLabels, onToggle: toggleAtomLabels },
+    { label: messages.ui.dipoleArrow, Icon: MoveUpRight, checked: showDipoleArrow, onToggle: toggleDipoleArrow },
+  ];
 
   const closeMenu = () => {
     setIsOpen(false);
@@ -128,6 +140,20 @@ export function SettingsMenu({
                 {isDark ? <Sun size={16} /> : <Moon size={16} />}
                 <span>{themeActionText}</span>
               </button>
+
+              {sceneAids.map(({ label, Icon, checked, onToggle }) => (
+                <button
+                  key={label}
+                  className={`w-full min-h-[40px] px-3 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 text-left ${settingsItemClass}`}
+                  role="menuitemcheckbox"
+                  aria-checked={checked}
+                  onClick={onToggle}
+                >
+                  <Icon size={16} className="shrink-0" />
+                  <span className="flex-1">{label}</span>
+                  {checked && <Check size={14} className="shrink-0" />}
+                </button>
+              ))}
 
               <button
                 className={`w-full min-h-[40px] px-3 rounded-lg text-sm font-medium transition-colors flex items-center justify-between ${settingsItemClass}`}

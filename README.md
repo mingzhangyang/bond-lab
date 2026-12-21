@@ -9,6 +9,8 @@ It is designed for chemistry learning: build molecules, inspect bond behavior, a
 - Expanded element set including `H`, `C`, `N`, `O`, `F`, `Cl`, `S`, `P`, `Na`, `K`, `Mg`, `Ca`, `Al`, `Fe`, and `Cu`.
 - Bond building with chemistry constraints (single/double/triple bond order and valency limits).
 - Geometry simulation with element-specific bond lengths, VSEPR angles, and planar double bonds, amides, and aromatic rings.
+- Element symbols on every atom, readable from any side, so that similar colors (Na and Ca, F and Cl) can be told apart.
+- Net dipole arrow beside polar molecules, crossed at the positive end and pointing to the negative end; not shown for nonpolar or unidentified structures and ionic formula units.
 - Camera that backs off as a molecule outgrows the view and yields to manual zoom.
 - Bond rotation interaction for rotatable single bonds (`Shift + drag`).
 - Molecule identification from known structure templates plus fallback formula display.
@@ -63,6 +65,7 @@ The `.env.example` file only contains optional placeholders for deployment integ
 - Delete mode: press `Esc` to return to Build mode.
 - Camera: drag background to orbit.
 - Camera: scroll or pinch to zoom.
+- Settings menu: show or hide atom symbols and the dipole arrow.
 
 ## Quick Tutorial
 
@@ -91,7 +94,8 @@ For the canonical list used by the app, see `src/identifier.ts`.
 - `src/physics.ts`: Position simulation and transform synchronization.
 - `src/identifier.ts`: Molecule template matching and formula fallback.
 - `src/stability.ts`: Stability score and issue reporting.
-- `src/polarity.ts`: Polarity calculation.
+- `src/polarity.ts`: Polarity calculation, including the net dipole vector.
+- `src/dipoleArrow.ts`: Placement of the dipole arrow beside the molecule.
 - `src/i18n.ts`: Localization strings and molecule name localization.
 
 ## Validation

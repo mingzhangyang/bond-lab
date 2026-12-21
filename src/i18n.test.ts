@@ -87,3 +87,9 @@ test('translateStabilityIssue localizes valency issue strings', () => {
     'Fe excedió su valencia máxima (5/2 enlaces).',
   );
 });
+
+test('scene aid settings are translated into every language', () => {
+  const messages = (['en', 'es', 'zh', 'fr', 'ja'] as const).map((language) => getMessages(language).ui);
+  assert.equal(new Set(messages.map((ui) => ui.atomLabels)).size, 5);
+  assert.equal(new Set(messages.map((ui) => ui.dipoleArrow)).size, 5);
+});
