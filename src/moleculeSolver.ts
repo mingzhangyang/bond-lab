@@ -13,8 +13,10 @@ const K_TORSION_CONJUGATED = 12;
 const K_TORSION_RING = 30;
 const K_CONTACT = 1.6;
 const CONTACT_SOFTENING = 0.5;
-const K_FRAGMENT_REPULSION = 14;
-const K_CENTERING = 1.5;
+// These two set how fast loose atoms drift apart and back to the middle; scale them
+// with the drag, or atoms slip away from a pointer that is about to grab them.
+const K_FRAGMENT_REPULSION = 6.2;
+const K_CENTERING = 0.67;
 const VELOCITY_RETENTION = 0.9;
 export const SOLVER_STEP_SEC = 1 / 60;
 const LONE_PAIR_MOBILITY = 0.0025;
