@@ -13,3 +13,8 @@ screenshot*.png
 vite-debug.exit
 test-results/
 playwright-report/
+
+# Wrangler local state and secrets
+.wrangler/
+.dev.vars*
+!.dev.vars.example

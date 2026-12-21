@@ -152,3 +152,21 @@ test('calculateStability treats carbon monoxide triple bond as a stable special 
   assert.equal(result.energy, 1072);
   assert.deepEqual(result.issues, []);
 });
+
+test('calculateStability accepts the common lower valences of sulfur, phosphorus and transition metals', () => {
+  const center = (element: Atom['element'], ligand: Atom['element'], count: number) => {
+    const atoms: Atom[] = [{ id: 'x', element }];
+    const bonds: Bond[] = [];
+    for (let i = 0; i < count; i++) {
+      atoms.push({ id: `l${i}`, element: ligand });
+      bonds.push({ id: `b${i}`, source: 'x', target: `l${i}`, order: 1 });
+    }
+    return calculateStability(atoms, bonds);
+  };
+  assert.deepEqual(center('S', 'H', 2).issues, []);
+  assert.deepEqual(center('S', 'F', 6).issues, []);
+  assert.deepEqual(center('P', 'H', 3).issues, []);
+  assert.deepEqual(center('Fe', 'Cl', 3).issues, []);
+  assert.ok(center('S', 'H', 1).issues.some((issue) => issue.includes('(1/2 bonds)')));
+  assert.ok(center('P', 'Cl', 4).issues.some((issue) => issue.includes('(4/5 bonds)')));
+});

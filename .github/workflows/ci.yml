@@ -8,7 +8,7 @@ on:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Newer images need a Playwright release that supports them.
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
         run: npm run verify
 
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Newer images need a Playwright release that supports them.
     needs: verify
     steps:
       - name: Checkout

@@ -1,6 +1,7 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot, events, extend, unmountComponentAtNode, type RootState } from '@react-three/fiber';
 import * as THREE from 'three';
+import { DEFAULT_CAMERA_DISTANCE } from '../cameraFit';
 
 extend({
   Mesh: THREE.Mesh,
@@ -67,7 +68,7 @@ export function SceneCanvas({ children, onPointerMissed }: SceneCanvasProps) {
         await root.configure({
           gl: renderer,
           events,
-          camera: { position: [0, 0, 10], fov: 45 },
+          camera: { position: [0, 0, DEFAULT_CAMERA_DISTANCE], fov: 45 },
           dpr: [1, 2],
           size: { width: rect.width, height: rect.height, top: rect.top, left: rect.left },
           onPointerMissed,

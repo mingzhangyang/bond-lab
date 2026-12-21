@@ -3,7 +3,9 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore, ELEMENTS, type ElementType } from '../store';
 import { atomPositions, setAtomMeshRef, setAtomPosition, IDEAL_BOND_LENGTH } from '../physics';
+import { getAtomSceneRadius } from '../molecularGeometry';
 import { toNormalizedDeviceCoordinates } from '../drag';
+import { prefersReducedMotion } from '../motion';
 import { startPointerSession } from '../pointerSession';
 import { applyAtomTap } from '../atomTap';
 import { easeOutBack, getAtomHalo, type AtomHalo } from '../sceneArt';
@@ -11,11 +13,6 @@ import { easeOutBack, getAtomHalo, type AtomHalo } from '../sceneArt';
 const SPAWN_DURATION_S = 0.35;
 const DRAG_START_THRESHOLD_PX = 5;
 const ignoreRaycast = () => null;
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined'
-    && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
-}
 
 interface AtomNodeProps {
   id: string;
@@ -83,7 +80,7 @@ function AtomNodeImpl({ id, element }: AtomNodeProps) {
   const { camera, gl, raycaster } = useThree();
   const spawnProgressRef = useRef(prefersReducedMotion() ? 1 : 0);
   const cancelPointerRef = useRef<(() => void) | null>(null);
-  const radius = data.vdwRadius * 0.4;
+  const radius = getAtomSceneRadius(element);
   const halo = getAtomHalo({ isSelected, hovered, interactionMode });
 
   useFrame((_, delta) => {

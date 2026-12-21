@@ -1,4 +1,5 @@
-import { ELEMENTS, getAtomBondTarget, normalizeBondChemistry } from './chemistry.ts';
+import { getAtomBondTarget, normalizeBondChemistry } from './chemistry.ts';
+import { getMoleculeGeometry } from './molecularGeometry.ts';
 import type { Atom, Bond } from './store.ts';
 
 export interface StabilityReport {
@@ -13,28 +14,12 @@ export interface Position3D {
   z: number;
 }
 
+// Regular five-membered rings (imidazole, indole) average 8-11 degrees off 120.
+const DEFAULT_ANGLE_TOLERANCE_DEG = 12;
+
 export interface StabilityOptions {
   positions?: Record<string, Position3D | undefined>;
   angleToleranceDeg?: number;
-}
-
-function getIdealBondAngle(element: Atom['element'], neighborCount: number, bondOrderSum: number): number | null {
-  if (neighborCount < 2) return null;
-  const valence = ELEMENTS[element].valence;
-  const lonePairs = Math.floor(Math.max(0, valence - bondOrderSum) / 2);
-  if (neighborCount === 2) {
-    if (lonePairs >= 2) return 104.5; // AX₂E₂: H₂O, H₂S (~92–105°)
-    if (lonePairs === 1) return 120;  // AX₂E₁: SO₂, O₃ (~119°)
-    return 180;                        // AX₂: CO₂, C₂H₂
-  }
-  if (neighborCount === 3) {
-    if (lonePairs >= 1) {
-      if (element === 'P') return 100; // PH₃ (~93.5°), PCl₃ (~100.3°)
-      return 107;                       // NH₃ (~107.8°)
-    }
-    return 120; // AX₃: trigonal planar
-  }
-  return 109.5; // AX₄: tetrahedral
 }
 
 function toDegrees(radians: number): number {
@@ -64,31 +49,15 @@ function applyGeometryPenalty(
   positions: Record<string, Position3D | undefined>,
   angleToleranceDeg: number,
 ): { scorePenalty: number, strainEnergy: number, issues: string[] } {
-  const neighborsByAtomId = new Map<string, string[]>();
-  const bondOrderSumById = new Map<string, number>();
-  for (const atom of atoms) {
-    neighborsByAtomId.set(atom.id, []);
-    bondOrderSumById.set(atom.id, 0);
-  }
-
-  for (const bond of bonds) {
-    const sourceNeighbors = neighborsByAtomId.get(bond.source);
-    const targetNeighbors = neighborsByAtomId.get(bond.target);
-    if (sourceNeighbors) sourceNeighbors.push(bond.target);
-    if (targetNeighbors) targetNeighbors.push(bond.source);
-    bondOrderSumById.set(bond.source, (bondOrderSumById.get(bond.source) ?? 0) + bond.order);
-    bondOrderSumById.set(bond.target, (bondOrderSumById.get(bond.target) ?? 0) + bond.order);
-  }
+  const geometry = getMoleculeGeometry(atoms, bonds);
 
   let totalScorePenalty = 0;
   let totalStrainEnergy = 0;
   const issues: string[] = [];
 
   for (const atom of atoms) {
-    const neighbors = neighborsByAtomId.get(atom.id) ?? [];
-    const bondOrderSum = bondOrderSumById.get(atom.id) ?? neighbors.length;
-    const idealAngle = getIdealBondAngle(atom.element, neighbors.length, bondOrderSum);
-    if (idealAngle === null) continue;
+    const { neighbors, bondAngle: idealAngle } = geometry.get(atom.id)!;
+    if (neighbors.length < 2 || idealAngle === null) continue;
 
     const center = positions[atom.id];
     if (!center) continue;
@@ -182,7 +151,7 @@ export function calculateStability(atoms: Atom[], bonds: Bond[], options: Stabil
       atoms,
       bonds,
       options.positions,
-      options.angleToleranceDeg ?? 8,
+      options.angleToleranceDeg ?? DEFAULT_ANGLE_TOLERANCE_DEG,
     );
     score -= geometryPenalty.scorePenalty;
     strainEnergy += geometryPenalty.strainEnergy;

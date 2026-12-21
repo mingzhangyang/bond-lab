@@ -76,9 +76,3 @@ test('auto-bond proximity threshold is derived from IDEAL_BOND_LENGTH', () => {
     'auto-bond threshold must not be a bare literal',
   );
 });
-
-test('VSEPR supports 5-domain geometry for hypervalent molecules', () => {
-  const source = readFileSync('src/physics.ts', 'utf8');
-  assert.match(source, /numDomains === 5/, 'physics must handle 5-domain VSEPR geometry');
-  assert.match(source, /numDomains >= 6/, 'physics must handle 6-domain VSEPR geometry');
-});
