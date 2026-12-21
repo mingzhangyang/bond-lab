@@ -419,8 +419,20 @@ export function isAtomBondingValid(atomId: string, atoms: readonly BondingAtom[]
   return getBondOrderSum(atomId, bonds) <= getAtomBondLimit(atomId, atoms, bonds);
 }
 
+/** Elements whose familiar compounds stop below the hypervalent maximum. */
+const COMMON_VALENCES: Partial<Record<ElementType, readonly number[]>> = {
+  S: [2, 4, 6],
+  P: [3, 5],
+  Fe: [2, 3],
+  Cu: [1, 2],
+};
+
+function getValenceTarget(element: ElementType, bondOrderSum: number): number {
+  return COMMON_VALENCES[element]?.find((valence) => valence >= bondOrderSum) ?? ELEMENTS[element].maxBonds;
+}
+
 export function getAtomBondTarget(atomId: string, atoms: readonly BondingAtom[], bonds: readonly BondingBond[]): number {
   const atom = getAtomById(atomId, atoms);
   if (!atom) return 0;
-  return getResonanceProfile(atomId, atoms, bonds)?.target ?? ELEMENTS[atom.element].maxBonds;
+  return getResonanceProfile(atomId, atoms, bonds)?.target ?? getValenceTarget(atom.element, getBondOrderSum(atomId, bonds));
 }

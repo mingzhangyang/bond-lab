@@ -8,6 +8,8 @@ It is designed for chemistry learning: build molecules, inspect bond behavior, a
 - 3D molecule sandbox with draggable atoms.
 - Expanded element set including `H`, `C`, `N`, `O`, `F`, `Cl`, `S`, `P`, `Na`, `K`, `Mg`, `Ca`, `Al`, `Fe`, and `Cu`.
 - Bond building with chemistry constraints (single/double/triple bond order and valency limits).
+- Geometry simulation with element-specific bond lengths, VSEPR angles, and planar double bonds, amides, and aromatic rings.
+- Camera that backs off as a molecule outgrows the view and yields to manual zoom.
 - Bond rotation interaction for rotatable single bonds (`Shift + drag`).
 - Molecule identification from known structure templates plus fallback formula display.
 - Stability scoring with bond energy and valency/geometry checks.

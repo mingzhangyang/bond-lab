@@ -107,7 +107,7 @@ export function MoleculeInspector({
 
         {molecule.name === 'Unknown Molecule' && <ExternalIdentityCheck isDark={isDark} />}
 
-        <div className="mt-auto pt-6 border-t border-white/10 flex flex-col gap-3">
+        <div className="mt-auto pt-6 pb-12 border-t border-white/10 flex flex-col gap-3">
           <div className={`info-display text-[10px] uppercase tracking-widest font-bold flex items-center gap-1.5 ${headingTextClass}`}>
             <Zap size={14} className="opacity-70" />
             {polarityTitle}

@@ -26,11 +26,11 @@ test('TypeScript config enables stricter project checks', () => {
   assert.equal(tsconfig.compilerOptions?.noUnusedParameters, true);
 });
 
-test('physics position change tracking is scoped per animation frame', () => {
+test('physics only announces position changes when a solver step moved something', () => {
   const source = readFileSync('src/physics.ts', 'utf8');
 
-  assert.match(source, /useFrame\(\(_, delta\) => \{\n\s+let positionsChanged = false;/);
-  assert.doesNotMatch(source, /\n\s+let positionsChanged = false;\n\s*$/);
+  assert.match(source, /const moved = stepSolver\(/);
+  assert.match(source, /if \(moved && positionEmitTimerRef/);
 });
 
 test('test script discovers nested TypeScript and TSX tests', () => {

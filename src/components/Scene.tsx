@@ -4,9 +4,11 @@ import { OrbitControls } from '@react-three/drei/core/OrbitControls';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useStore } from '../store';
+import { CameraFit } from './CameraFit';
 import { AtomNode } from './AtomNode';
 import { BondNode } from './BondNode';
 import { PhysicsEngine, TransformSync, setAtomPosition } from '../physics';
+import { MAX_CAMERA_DISTANCE } from '../cameraFit';
 import { getElementFromDragData, hasElementDragData, projectPointerToScenePlane } from '../drag';
 import { getSceneLighting } from '../sceneArt';
 import { SceneBackdrop } from './SceneBackdrop';
@@ -109,6 +111,7 @@ function SceneContents() {
       <PhysicsEngine />
       <TransformSync />
       <SceneDropTarget />
+      <CameraFit />
 
       <group>
         {atoms.map(atom => (
@@ -123,6 +126,7 @@ function SceneContents() {
         makeDefault
         enablePan={false}
         enableZoom={true}
+        maxDistance={MAX_CAMERA_DISTANCE}
         enabled={draggedAtom === null && rotatingBond === null}
       />
     </>
