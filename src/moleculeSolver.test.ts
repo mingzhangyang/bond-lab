@@ -127,18 +127,56 @@ test('bond lengths follow the chemistry table and leave every bond visible', () 
   }
 });
 
-test('every catalog molecule settles into a strain-free, finite geometry', () => {
+function getStrain({ atoms, bonds, state }: ReturnType<typeof solve>): string[] {
+  for (const position of Object.values(state.positions)) assert.ok(Number.isFinite(position.lengthSq()));
+  return calculateStability(atoms, bonds, { positions: state.positions }).issues
+    .filter((issue) => issue.startsWith('Geometry'));
+}
+
+const manySeeds = (count: number) => Array.from({ length: count }, (_, index) => (index + 1) * 7919 + 13);
+
+test('every catalog molecule settles without strain within five seconds of its last bond', () => {
   const strained: string[] = [];
   for (const { name } of MOLECULE_TEMPLATES) {
-    const molecule = template(name, 11, 15);
-    for (const position of Object.values(molecule.state.positions)) {
-      assert.ok(Number.isFinite(position.lengthSq()), name);
+    for (const seed of manySeeds(5)) {
+      const issues = getStrain(template(name, seed, 5));
+      if (issues.length > 0) strained.push(`${name} (seed ${seed}): ${issues.join(' ')}`);
     }
-    const report = calculateStability(molecule.atoms, molecule.bonds, { positions: molecule.state.positions });
-    const issues = report.issues.filter((issue) => issue.startsWith('Geometry'));
-    if (issues.length > 0) strained.push(`${name}: ${issues.join(' ')}`);
   }
   assert.deepEqual(strained, []);
+});
+
+// Large rigid parts and atoms that end up on top of each other take longest to sort out.
+test('ring and chain molecules settle without strain from many starts', () => {
+  const strained: string[] = [];
+  for (const name of ['Tryptophan', 'Histidine', 'Tyrosine', 'Phenylalanine', 'Proline', 'Methionine', 'Citric Acid']) {
+    for (const seed of manySeeds(20)) {
+      const molecule = template(name, seed, 5);
+      const issues = getStrain(molecule);
+      if (issues.length > 0) strained.push(`${name} (seed ${seed}): ${issues.join(' ')}`);
+      if (name !== 'Tryptophan') continue;
+      const deviation = planeDeviation([6, 7, 8, 9, 10, 11, 12, 13, 14].map(molecule.at));
+      if (deviation > 0.15) strained.push(`${name} (seed ${seed}): indole is off its plane by ${deviation.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(strained, []);
+});
+
+test('a new bond pulls its atoms together without bouncing', () => {
+  const atoms: Atom[] = [{ id: 'a', element: 'C' }, { id: 'b', element: 'C' }];
+  const model = createSolverModel(atoms, [{ id: 'ab', source: 'a', target: 'b', order: 1 }]);
+  const state: SolverState = {
+    positions: { a: new THREE.Vector3(-2, 0, 0), b: new THREE.Vector3(2, 0, 0) },
+    velocities: { a: new THREE.Vector3(), b: new THREE.Vector3() },
+    lonePairs: {},
+  };
+  let shortest = Infinity;
+  for (let frame = 0; frame < 120; frame++) {
+    stepSolver(model, state, 1 / 60);
+    shortest = Math.min(shortest, state.positions.a.distanceTo(state.positions.b));
+  }
+  const overshoot = 1 - shortest / model.springs[0].length;
+  assert.ok(overshoot < 0.1, `overshoot ${overshoot.toFixed(2)}`);
 });
 
 test('both pyramidal amine and planar amide nitrogen are reproduced', () => {
