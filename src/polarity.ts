@@ -12,6 +12,8 @@ export type PolarityClass = 'polar' | 'nonpolar' | 'unknown';
 export interface PolarityReport {
   classification: PolarityClass;
   netDipole: number;
+  /** Points to the electronegative end; null unless a geometry makes the molecule polar. */
+  dipole: Position3D | null;
   reason: string;
 }
 
@@ -28,6 +30,7 @@ export function calculateMolecularPolarity(
     return {
       classification: 'unknown',
       netDipole: 0,
+      dipole: null,
       reason: 'Insufficient geometry data to evaluate molecular polarity.',
     };
   }
@@ -47,6 +50,7 @@ export function calculateMolecularPolarity(
           return {
             classification: 'polar',
             netDipole: diff,
+            dipole: null,
             reason: `Electronegativity difference (${diff.toFixed(2)}) indicates a polar diatomic bond.`,
           };
         }
@@ -56,6 +60,7 @@ export function calculateMolecularPolarity(
     return {
       classification: 'unknown',
       netDipole: 0,
+      dipole: null,
       reason: 'Insufficient geometry data to evaluate molecular polarity.',
     };
   }
@@ -108,6 +113,7 @@ export function calculateMolecularPolarity(
     return {
       classification: 'nonpolar',
       netDipole: 0,
+      dipole: null,
       reason: 'All bonds are effectively nonpolar under the current model.',
     };
   }
@@ -123,6 +129,7 @@ export function calculateMolecularPolarity(
     return {
       classification: 'nonpolar',
       netDipole,
+      dipole: null,
       reason: `Bond dipoles largely cancel due to molecular geometry symmetry.${strongest}`,
     };
   }
@@ -133,6 +140,7 @@ export function calculateMolecularPolarity(
   return {
     classification: 'polar',
     netDipole,
+    dipole: { x: sumX, y: sumY, z: sumZ },
     reason: `Bond dipoles do not cancel, leaving a net molecular dipole.${strongest}`,
   };
 }

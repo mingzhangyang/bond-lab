@@ -4,6 +4,7 @@ import {
   nextLanguage,
   resolveInitialLanguage,
   resolveInitialTheme,
+  resolveInitialVisibility,
   toggleInteractionMode,
   toggleTheme,
 } from './preferences.ts';
@@ -43,4 +44,11 @@ test('resolveInitialLanguage returns a supported language', () => {
   assert.equal(resolveInitialLanguage('ja'), 'ja');
   assert.equal(resolveInitialLanguage('invalid'), 'en');
   assert.equal(resolveInitialLanguage(null), 'en');
+});
+
+test('optional scene aids are shown unless they were switched off', () => {
+  assert.equal(resolveInitialVisibility(null), true);
+  assert.equal(resolveInitialVisibility('invalid'), true);
+  assert.equal(resolveInitialVisibility('true'), true);
+  assert.equal(resolveInitialVisibility('false'), false);
 });

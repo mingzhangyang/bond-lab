@@ -9,6 +9,7 @@ import {
   getRotationGroupAtomIds,
   rotateAtomPositionsAroundAxis,
 } from '../rotation';
+import { getBondCylinderArgs } from '../bondGeometry';
 import { getBondHighlight } from '../sceneArt';
 import { startPointerSession } from '../pointerSession';
 
@@ -223,7 +224,7 @@ function BondNodeImpl({ bond }: BondNodeProps) {
         <group key={i} position={[offset, 0, 0]}>
           {halves.map((half) => (
             <mesh key={half.y} position={[0, half.y, 0]}>
-              <cylinderGeometry args={[bondRadius, bondRadius, 0.5, 20, 1, true]} />
+              <cylinderGeometry args={getBondCylinderArgs(bondRadius)} />
               <meshStandardMaterial
                 color={half.color}
                 roughness={0.38}

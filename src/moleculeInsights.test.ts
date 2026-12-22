@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { localizeMoleculeName } from './i18n.ts';
-import { deriveMoleculeInsights } from './moleculeInsights.ts';
+import { MOLECULE_CATALOG } from './moleculeCatalog.ts';
+import { deriveMoleculeInsights, hasMolecularPolarity } from './moleculeInsights.ts';
 
 test('deriveMoleculeInsights returns localized labels and empty molecule payload for no atoms', () => {
   const insights = deriveMoleculeInsights({
@@ -70,4 +71,23 @@ test('deriveMoleculeInsights identifies known molecules and formats localized me
   assert.equal(insights.polarityTitle, 'Polarité');
   assert.equal(insights.structureTitle, 'Structure');
   assert.equal(insights.factTitle, 'Info');
+});
+
+test('polarity applies to recognized molecules but not to formula units or loose atoms', () => {
+  const build = (name: string) => {
+    const template = MOLECULE_CATALOG.find((candidate) => candidate.name === name);
+    assert.ok(template, name);
+    return {
+      atoms: template.atoms.map((element, index) => ({ id: `a${index}`, element })),
+      bonds: template.bonds.map(({ a, b, order }, index) => ({ id: `b${index}`, source: `a${a}`, target: `a${b}`, order })),
+    };
+  };
+  const water = build('Water');
+  assert.equal(hasMolecularPolarity(water.atoms, water.bonds), true);
+  assert.equal(hasMolecularPolarity(water.atoms, water.bonds.slice(1)), false);
+  for (const name of ['Sodium Hydroxide', 'Sodium Chloride', 'Aluminum Chloride']) {
+    const { atoms, bonds } = build(name);
+    assert.equal(hasMolecularPolarity(atoms, bonds), false, name);
+  }
+  assert.equal(hasMolecularPolarity([], []), false);
 });

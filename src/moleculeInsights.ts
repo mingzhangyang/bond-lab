@@ -57,6 +57,17 @@ export interface MoleculeInsights {
   factTitle: string;
 }
 
+function isFormulaUnitModel(moleculeName: string): boolean {
+  const definition = getMoleculeDefinition(moleculeName);
+  return definition !== undefined && definition.representation !== 'bond-graph';
+}
+
+/** Whether a net dipole means anything here: one valid molecule, not a formula unit. */
+export function hasMolecularPolarity(atoms: Atom[], bonds: Bond[]): boolean {
+  const { molecule } = analyzeMolecule(atoms, bonds);
+  return molecule !== null && !isFormulaUnitModel(molecule.name);
+}
+
 interface DeriveMoleculeInsightsParams {
   atoms: Atom[];
   bonds: Bond[];
@@ -72,14 +83,13 @@ export function deriveMoleculeInsights({
 }: DeriveMoleculeInsightsParams): MoleculeInsights {
   const recognition = analyzeMolecule(atoms, bonds);
   const molecule = recognition.molecule;
-  const definition = molecule ? getMoleculeDefinition(molecule.name) : undefined;
-  const isFormulaUnit = definition !== undefined && definition.representation !== 'bond-graph';
+  const isFormulaUnit = molecule !== null && isFormulaUnitModel(molecule.name);
   const moleculeName = molecule ? localizeMoleculeName(language, molecule.name) : null;
   const moleculeInfo = molecule ? getMoleculeInfo(molecule.name, language) : null;
   const polarityReport: PolarityReport = isFormulaUnit
-    ? { classification: 'unknown', netDipole: 0, reason: getCompoundModelNote(language) }
+    ? { classification: 'unknown', netDipole: 0, dipole: null, reason: getCompoundModelNote(language) }
     : molecule ? calculateMolecularPolarity(atoms, bonds, positions)
-      : { classification: 'unknown', netDipole: 0, reason: 'A single valid connected structure is required.' };
+      : { classification: 'unknown', netDipole: 0, dipole: null, reason: 'A single valid connected structure is required.' };
 
   return {
     molecule,

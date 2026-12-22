@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { PerspectiveCamera } from 'three';
 import { DEFAULT_CAMERA_DISTANCE, getFitDistance } from '../cameraFit';
+import { dipoleArrowBounds } from '../dipoleArrow';
 import { getAtomSceneRadius } from '../molecularGeometry';
 import { atomPositions } from '../physics';
 import { prefersReducedMotion } from '../motion';
@@ -33,7 +34,7 @@ export function CameraFit() {
     lastDistanceRef.current = distance;
     if (yieldedRef.current || draggedAtom !== null || rotatingBond !== null) return;
 
-    let radius = 0;
+    let radius = dipoleArrowBounds.radius;
     for (const atom of atoms) {
       const position = atomPositions[atom.id];
       if (position) radius = Math.max(radius, position.length() + getAtomSceneRadius(atom.element));

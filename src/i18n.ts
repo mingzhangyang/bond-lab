@@ -28,6 +28,8 @@ export interface Messages {
     upgradeBond: string;
     deleteBond: string;
     themeToggle: string;
+    atomLabels: string;
+    dipoleArrow: string;
     languageToggle: string;
     collapse: string;
     expand: string;
@@ -133,6 +135,8 @@ const EN_MESSAGES: Messages = {
     bondOrderLabel: 'Order',
     upgradeBond: 'Upgrade',
     deleteBond: 'Delete',
+    atomLabels: 'Atom symbols',
+    dipoleArrow: 'Dipole arrow (δ+ → δ−)',
     themeToggle: 'Theme',
     languageToggle: 'Language',
     collapse: 'Collapse',
@@ -270,6 +274,8 @@ const ES_MESSAGES: Messages = {
     bondOrderLabel: 'Orden',
     upgradeBond: 'Mejorar',
     deleteBond: 'Eliminar',
+    atomLabels: 'Símbolos de los átomos',
+    dipoleArrow: 'Flecha del dipolo (δ+ → δ−)',
     themeToggle: 'Tema',
     languageToggle: 'Idioma',
     collapse: 'Colapsar',
@@ -407,6 +413,8 @@ const ZH_MESSAGES: Messages = {
     bondOrderLabel: '键级',
     upgradeBond: '升级',
     deleteBond: '删除',
+    atomLabels: '原子符号',
+    dipoleArrow: '偶极箭头（δ+ → δ−）',
     themeToggle: '主题',
     languageToggle: '语言',
     collapse: '收起',
@@ -544,6 +552,8 @@ const FR_MESSAGES: Messages = {
     bondOrderLabel: 'Ordre',
     upgradeBond: 'Améliorer',
     deleteBond: 'Supprimer',
+    atomLabels: 'Symboles des atomes',
+    dipoleArrow: 'Flèche du dipôle (δ+ → δ−)',
     themeToggle: 'Thème',
     languageToggle: 'Langue',
     collapse: 'Réduire',
@@ -681,6 +691,8 @@ const JA_MESSAGES: Messages = {
     bondOrderLabel: '結合次数',
     upgradeBond: '強化',
     deleteBond: '削除',
+    atomLabels: '元素記号',
+    dipoleArrow: '双極子の矢印（δ+ → δ−）',
     themeToggle: 'テーマ',
     languageToggle: '言語',
     collapse: '折りたたむ',

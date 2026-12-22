@@ -3,6 +3,9 @@ import { getBondSceneLength, getMoleculeGeometry, type AtomGeometry } from './mo
 import type { Atom, Bond } from './store/types.ts';
 
 const K_BOND = 200;
+// Damps vibration along bonds only, so that the overall drag can stay low enough
+// for a whole ring or side chain to swing into place within seconds.
+const BOND_DAMPING = 14;
 const K_ANGLE = 120;
 const K_DOMAIN_REPULSION = 60; // Six or more electron domains.
 const K_TORSION_DOUBLE = 40;
@@ -10,9 +13,11 @@ const K_TORSION_CONJUGATED = 12;
 const K_TORSION_RING = 30;
 const K_CONTACT = 1.6;
 const CONTACT_SOFTENING = 0.5;
-const K_FRAGMENT_REPULSION = 14;
-const K_CENTERING = 1.5;
-const VELOCITY_RETENTION = 0.8;
+// These two set how fast loose atoms drift apart and back to the middle; scale them
+// with the drag, or atoms slip away from a pointer that is about to grab them.
+const K_FRAGMENT_REPULSION = 6.2;
+const K_CENTERING = 0.67;
+const VELOCITY_RETENTION = 0.9;
 export const SOLVER_STEP_SEC = 1 / 60;
 const LONE_PAIR_MOBILITY = 0.0025;
 const MAX_FORCE = 400;
@@ -274,13 +279,15 @@ function applyAngleForces(model: SolverModel, state: SolverState, random: () => 
           const lonePairWeight = first.atomId === null || second.atomId === null ? 1.4 : 1;
           magnitude = K_DOMAIN_REPULSION * lonePairWeight / Math.max(0.1, 1 - dot) ** 2;
         } else {
-          // Harmonic in the cosine. Harmonic in the angle itself has a false minimum
-          // (80 and 132 degrees) that traps about half of all tetrahedral centers.
+          // Close to harmonic in the cosine. Harmonic in the angle itself has a false
+          // minimum (80 and 132 degrees) that traps about half of all tetrahedral
+          // centers. `lever` is 2 cos(angle / 2) rather than the sine, which would
+          // let go of two atoms that sit on top of each other.
           const ideal = getDomainAngle(geometry, axis, first, second);
-          const sine = Math.sqrt(1 - dot * dot);
+          const lever = Math.sqrt(2 * (1 + dot));
           magnitude = ideal > 179 * DEG
-            ? K_ANGLE * sine
-            : K_ANGLE * (dot - Math.cos(ideal)) * sine / Math.sin(ideal) ** 2;
+            ? K_ANGLE * lever
+            : K_ANGLE * (dot - Math.cos(ideal)) * lever * Math.sin(ideal / 2) / Math.sin(ideal) ** 2;
           if (first.atomId === null || second.atomId === null) magnitude *= 0.5;
         }
         // Tangents pointing away from each other: positive magnitude opens the angle.
@@ -362,7 +369,8 @@ function applyPairForces(
       forces[target].addScaledVector(diff, K_BOND * length);
       continue;
     }
-    const force = K_BOND * (distance - length) / distance;
+    const separationSpeed = diff.dot(scratch.subVectors(state.velocities[target], state.velocities[source])) / distance;
+    const force = (K_BOND * (distance - length) + BOND_DAMPING * separationSpeed) / distance;
     forces[source].addScaledVector(diff, force);
     forces[target].addScaledVector(diff, -force);
   }

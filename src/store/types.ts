@@ -41,6 +41,8 @@ export interface MoleculeState {
 export interface PreferencesState {
   theme: Theme;
   language: Language;
+  showAtomLabels: boolean;
+  showDipoleArrow: boolean;
 }
 
 export interface ChallengeState {
@@ -71,6 +73,8 @@ export interface PreferencesActions {
   toggleTheme: () => void;
   setLanguage: (language: Language) => void;
   cycleLanguage: () => void;
+  toggleAtomLabels: () => void;
+  toggleDipoleArrow: () => void;
 }
 
 export interface ChallengeActions {
