@@ -194,6 +194,9 @@ export function MoleculeInspector({
           <span className={`text-sm font-bold ${polarityClassification === 'polar' ? 'text-amber-400' : (polarityClassification === 'nonpolar' ? 'text-cyan-400' : secondaryTextClass)}`}>
             {polarityLabel}
           </span>
+          {molecule.name === 'Carbon Monoxide' && (
+            <p className={`mt-1 text-left text-xs leading-relaxed ${secondaryTextClass}`}>{polarityReason}</p>
+          )}
         </div>
       </div>
     </div>

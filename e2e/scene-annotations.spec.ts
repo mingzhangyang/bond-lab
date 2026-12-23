@@ -84,3 +84,24 @@ test('labels and the arrow can be switched off, and stay off after a reload', as
   expect(labels).toEqual([]);
   expect(arrow).toBeNull();
 });
+
+test('CO shows the crossed arrow toward carbon and explains both conventions on desktop and mobile', async ({ page }) => {
+  await build(page, 'Carbon Monoxide');
+  await expect.poll(async () => {
+    const { arrow, atoms } = await readAnnotations(page);
+    const carbon = atoms.find((atom) => atom.element === 'C')?.position;
+    const oxygen = atoms.find((atom) => atom.element === 'O')?.position;
+    if (!arrow || !carbon || !oxygen) return 0;
+    const toCarbon = carbon.map((value, i) => value - oxygen[i]);
+    return arrow.reduce((sum, value, i) => sum + value * toCarbon[i], 0) / Math.hypot(...toCarbon);
+  }).toBeGreaterThan(0.99);
+  await expect(page.getByText(/Oδ\+ → Cδ−.*Cδ− → Oδ\+/)).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.__bondlabStore!.getState().setLanguage('zh'));
+  const pill = page.getByTestId('mobile-molecule-pill');
+  const sheet = page.getByTestId('mobile-molecule-sheet');
+  await expect(pill.or(sheet)).toBeVisible();
+  if (await pill.isVisible()) await pill.click();
+  await expect(sheet.getByText(/Oδ\+ → Cδ−.*物理.*Cδ− → Oδ\+/)).toBeVisible();
+});
