@@ -7,7 +7,7 @@ export interface ArrowAtom {
 
 export interface DipoleArrowPlacement {
   center: THREE.Vector3;
-  /** From the electropositive to the electronegative end. */
+  /** Crossed chemistry arrow from the positive to the negative end. */
   direction: THREE.Vector3;
   /** Full length, `scale` included. */
   length: number;

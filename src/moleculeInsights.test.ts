@@ -91,3 +91,21 @@ test('polarity applies to recognized molecules but not to formula units or loose
   }
   assert.equal(hasMolecularPolarity([], []), false);
 });
+
+test('the CO inspector explains the measured polarity and both conventions in all five languages', () => {
+  const atoms = [{ id: 'o', element: 'O' }, { id: 'c', element: 'C' }] as const;
+  const bonds = [{ id: 'b', source: 'o', target: 'c', order: 3 }];
+  const positions = { o: { x: 1, y: 0, z: 0 }, c: { x: -1, y: 0, z: 0 } };
+  const physical = { en: /physics/i, es: /física/i, zh: /物理/, fr: /physique/i, ja: /物理/ };
+  const hemoglobin = { en: /hemoglobin/, es: /hemoglobina/, zh: /血红蛋白/, fr: /hémoglobine/, ja: /ヘモグロビン/ };
+  for (const language of ['en', 'es', 'zh', 'fr', 'ja'] as const) {
+    const { molecule, moleculeInfo, polarityReport } = deriveMoleculeInsights({ atoms: [...atoms], bonds, positions, language });
+    assert.equal(molecule?.name, 'Carbon Monoxide');
+    assert.match(moleculeInfo?.fact ?? '', hemoglobin[language]);
+    assert.ok(polarityReport.dipole && polarityReport.dipole.x < 0);
+    assert.match(polarityReport.reason, /0[.,]11\s*D/);
+    assert.match(polarityReport.reason, /Oδ\+ → Cδ−/);
+    assert.match(polarityReport.reason, physical[language]);
+    assert.match(polarityReport.reason, /Cδ− → Oδ\+/);
+  }
+});

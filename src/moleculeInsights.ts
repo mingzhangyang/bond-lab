@@ -22,6 +22,14 @@ const NOT_APPLICABLE_LABELS: Record<Language, string> = {
   en: 'Not applicable', es: 'No aplicable', zh: '不适用', fr: 'Sans objet', ja: '対象外',
 };
 
+const CO_POLARITY_NOTES: Record<Language, string> = {
+  en: 'Despite oxygen’s higher electronegativity, measurements put the negative end of ground-state CO at carbon (≈ 0.11 D). The crossed chemistry arrow points Oδ+ → Cδ−. In physics, the dipole moment vector points Cδ− → Oδ+. Arrow length is schematic.',
+  es: 'Aunque el oxígeno es más electronegativo, las mediciones sitúan el extremo negativo del CO en estado fundamental en el carbono (≈ 0,11 D). La flecha química con cruz indica Oδ+ → Cδ−. En física, el vector del momento dipolar apunta en sentido inverso (Cδ− → Oδ+). La longitud es esquemática.',
+  zh: '氧的电负性更高，但实验表明，基态 CO 的负端在碳，偶极矩仅约 0.11 D。化学图中的带十字箭头指向碳（Oδ+ → Cδ−）。物理学中的偶极矩矢量指向氧（Cδ− → Oδ+）。箭头长度仅作示意。',
+  fr: 'Malgré la plus forte électronégativité de l’oxygène, les mesures placent le pôle négatif du CO à l’état fondamental du côté du carbone (≈ 0,11 D). En chimie, la flèche barrée indique le sens Oδ+ → Cδ−. En physique, le vecteur moment dipolaire pointe en sens inverse (Cδ− → Oδ+). La longueur est schématique.',
+  ja: '酸素のほうが電気陰性度は高いものの、実測では基底状態の CO の負極は炭素側で、双極子モーメントは約 0.11 D です。化学の十字付き矢印は Oδ+ → Cδ−、物理学の双極子モーメントベクトルは Cδ− → Oδ+ の向きです。矢印の長さは模式的です。',
+};
+
 const POLARITY_TITLES: Record<Language, string> = {
   en: 'Polarity',
   es: 'Polaridad',
@@ -95,7 +103,9 @@ export function deriveMoleculeInsights({
     molecule,
     moleculeName,
     moleculeInfo,
-    polarityReport,
+    polarityReport: molecule?.name === 'Carbon Monoxide'
+      ? { ...polarityReport, reason: CO_POLARITY_NOTES[language] }
+      : polarityReport,
     polarityLabel: isFormulaUnit ? NOT_APPLICABLE_LABELS[language] : POLARITY_LABELS[language][polarityReport.classification],
     polarityTitle: POLARITY_TITLES[language],
     structureTitle: STRUCTURE_TITLES[language],

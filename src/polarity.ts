@@ -11,8 +11,9 @@ export type PolarityClass = 'polar' | 'nonpolar' | 'unknown';
 
 export interface PolarityReport {
   classification: PolarityClass;
+  /** Relative model weight for display, in arbitrary units. */
   netDipole: number;
-  /** Points to the electronegative end; null unless a geometry makes the molecule polar. */
+  /** Crossed chemistry arrow (δ+ → δ−), opposite to the physical dipole moment. */
   dipole: Position3D | null;
   reason: string;
 }
@@ -36,6 +37,30 @@ export function calculateMolecularPolarity(
   }
 
   const atomById = new Map(atoms.map((atom) => [atom.id, atom]));
+
+  // Isolated C≡O only. NIST WebBook, note 85: −CO+, 0.10980 D (v = J = 0).
+  // https://webbook.nist.gov/cgi/inchi?ID=C630080&Mask=1000
+  if (atoms.length === 2 && bonds.length === 1 && bonds[0].order === 3) {
+    const source = atomById.get(bonds[0].source);
+    const target = atomById.get(bonds[0].target);
+    const [carbon, oxygen] = source?.element === 'C' ? [source, target] : [target, source];
+    if (carbon?.element === 'C' && oxygen?.element === 'O') {
+      // Keep the existing drawing scale separate from the experimental value in debye.
+      const netDipole = Math.abs(ELEMENTS.O.electronegativity - ELEMENTS.C.electronegativity) * bonds[0].order;
+      const c = positions?.[carbon.id];
+      const o = positions?.[oxygen.id];
+      let dipole: Position3D | null = null;
+      if (c && o) {
+        const x = c.x - o.x, y = c.y - o.y, z = c.z - o.z;
+        const distance = Math.hypot(x, y, z);
+        if (Number.isFinite(distance) && distance >= 1e-9) {
+          const scale = netDipole / distance;
+          dipole = { x: x * scale, y: y * scale, z: z * scale };
+        }
+      }
+      return { classification: 'polar', netDipole, dipole, reason: 'Measurements place the negative end of CO at carbon.' };
+    }
+  }
 
   if (!positions) {
     if (atoms.length === 2 && bonds.length === 1) {

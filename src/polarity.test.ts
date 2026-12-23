@@ -69,7 +69,7 @@ test('calculateMolecularPolarity infers diatomic polarity without geometry', () 
   assert.ok(result.reason.includes('Electronegativity difference'));
 });
 
-test('the dipole vector points toward the more electronegative end', () => {
+test('the crossed arrows for HF and water point toward F and O', () => {
   const fluoride = calculateMolecularPolarity(
     [{ id: 'f', element: 'F' }, { id: 'h', element: 'H' }],
     [{ id: 'b', source: 'f', target: 'h', order: 1 }],
@@ -100,4 +100,48 @@ test('there is no dipole vector without a polar geometry', () => {
     [{ id: 'h', element: 'H' }, { id: 'f', element: 'F' }],
     [{ id: 'b', source: 'h', target: 'f', order: 1 }],
   ).dipole, null);
+});
+
+const coAtoms: Atom[] = [{ id: 'a', element: 'C' }, { id: 'b', element: 'O' }];
+const coBond = { id: 'ab', source: 'a', target: 'b', order: 3 };
+
+test('the crossed CO arrow runs from oxygen to carbon regardless of atom and bond order', () => {
+  const positions = { a: { x: 4, y: -1, z: 2 }, b: { x: 2, y: 1, z: 3 } };
+  for (const atoms of [coAtoms, [...coAtoms].reverse()]) {
+    for (const bond of [coBond, { ...coBond, source: 'b', target: 'a' }]) {
+      const { classification, dipole, netDipole } = calculateMolecularPolarity(atoms, [bond], positions);
+      assert.equal(classification, 'polar');
+      assert.ok(dipole && netDipole > 0);
+      // O → C = (2, -2, -1), length 3.
+      assert.ok(Math.abs(dipole.x / netDipole - 2 / 3) < 1e-9);
+      assert.ok(Math.abs(dipole.y / netDipole + 2 / 3) < 1e-9);
+      assert.ok(Math.abs(dipole.z / netDipole + 1 / 3) < 1e-9);
+    }
+  }
+});
+
+test('CO remains polar without a usable axis and never draws an invalid arrow', () => {
+  const a = { x: 1, y: 0, z: 0 };
+  for (const positions of [undefined, { a }, { a, b: a }, { a, b: { ...a, z: NaN } }]) {
+    const report = calculateMolecularPolarity(coAtoms, [coBond], positions);
+    assert.equal(report.classification, 'polar');
+    assert.equal(report.dipole, null);
+    assert.ok(Number.isFinite(report.netDipole));
+    assert.doesNotMatch(report.reason, /electronegativity difference/i);
+  }
+});
+
+test('the CO exception leaves C–O, C=O and the carbonyl in formaldehyde pointing to oxygen', () => {
+  const positions = { a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: 1, z: 0 } };
+  for (const order of [1, 2]) {
+    const report = calculateMolecularPolarity(coAtoms, [{ ...coBond, order }], positions);
+    assert.ok(report.dipole && report.dipole.y > 0);
+  }
+  const formaldehyde = calculateMolecularPolarity(
+    [...coAtoms, { id: 'h1', element: 'H' }, { id: 'h2', element: 'H' }],
+    [{ ...coBond, order: 2 }, { id: 'ah1', source: 'a', target: 'h1', order: 1 },
+      { id: 'ah2', source: 'a', target: 'h2', order: 1 }],
+    { ...positions, h1: { x: -1, y: -0.6, z: 0 }, h2: { x: 1, y: -0.6, z: 0 } },
+  );
+  assert.ok(formaldehyde.dipole && formaldehyde.dipole.y > 0);
 });

@@ -7,6 +7,13 @@ const UNKNOWN_NAMES: Record<Language, string> = {
   fr: 'Structure non reconnue', ja: '\u672a\u8a8d\u8b58\u306e\u69cb\u9020',
 };
 
+const CO_FACTS = {
+  es: 'El monóxido de carbono es una molécula lineal con un enlace muy fuerte. Es peligroso porque se une con gran afinidad a la hemoglobina.',
+  zh: '一氧化碳是直线形分子，碳氧键很强。它能与血红蛋白紧密结合，因此有毒。',
+  fr: 'Le monoxyde de carbone est une molécule linéaire dont la liaison est très forte. Il est toxique car il se fixe fortement à l’hémoglobine.',
+  ja: '一酸化炭素は炭素と酸素が強く結合した直線形の分子です。ヘモグロビンに強く結合するため有毒です。',
+};
+
 const COMPOUND_MODEL_NOTES: Record<Language, string> = {
   en: 'Simplified formula-unit model: the connectors do not represent a discrete molecule or a crystal lattice. Molecular polarity is not assigned to this representation.',
   zh: '\u8fd9\u662f\u5316\u5b66\u5f0f\u5355\u5143\u7684\u7b80\u5316\u793a\u610f\u3002\u8fde\u7ebf\u4e0d\u4ee3\u8868\u72ec\u7acb\u5206\u5b50\u6216\u771f\u5b9e\u6676\u683c\uff0c\u4e0d\u5bf9\u6b64\u793a\u610f\u5224\u5b9a\u5206\u5b50\u6781\u6027\u3002',
@@ -27,6 +34,9 @@ export function localizeMoleculeName(language: Language, name: string): string {
 export function getMoleculeInfo(name: string, language: Language = 'en'): MoleculeInfo | null {
   const definition = getMoleculeDefinition(name);
   const info = getBuiltInInfo(name);
+  if (info && name === 'Carbon Monoxide' && language !== 'en') {
+    return { ...info, fact: CO_FACTS[language] };
+  }
   if (!definition || definition.representation === 'bond-graph') return info;
   return {
     structure: definition.ionNotation ?? info?.structure ?? definition.formula,
